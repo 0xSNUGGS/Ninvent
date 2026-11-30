@@ -6,7 +6,7 @@
   "theme": "noche",
   "start": "2026-12-01",
   "end": "2026-12-25",
-  "sent": false
+  "sent": true
  },
  "doors": {
   "1": {
