@@ -501,11 +501,6 @@ function viewVer() {
   setTheme(cal.theme);
   const back = preview ? h('p', { class: 'no-print' }, h('a', { href: '#/editar' }, '← Back to editing'), h('span', { class: 'muted' }, ' · preview: you see every door open')) : null;
 
-  // Shuffled but stable order, like a cardboard calendar.
-  const order = doorNums(cal);
-  let seed = [...cal.start + cal.to].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
-  for (let i = order.length - 1; i > 0; i--) { seed = (seed * 1103515245 + 12345) >>> 0; const j = seed % (i + 1); [order[i], order[j]] = [order[j], order[i]]; }
-
   function headline() {
     const t = U.today();
     if (t < cal.start) { const k = U.diasEntre(t, cal.start); return k === 1 ? 'The first door opens tomorrow ✨' : `The first door opens in ${k} days ✨`; }
@@ -530,7 +525,7 @@ function viewVer() {
 
   function drawCalendar() {
     const t = U.today();
-    const grid = h('div', { class: 'grid24' }, order.map((n) => {
+    const grid = h('div', { class: `grid24${N % 5 ? '' : ' by5'}` }, doorNums(cal).map((n) => {
       const date = U.doorDate(cal, n);
       const cls = pending(n) ? ' pending' : !opened(n) ? ' locked' : seen.has(n) ? ' seen' : date === t ? ' today' : '';
       return h('button', { class: `door${cls}${n > 24 ? ' extra' : ''}${U.isNochebuena(date) ? ' star' : ''}`, 'aria-label': `Door ${n}${pending(n) ? ', still being wrapped' : opened(n) ? '' : ', locked'}`, onclick: () => openDoor(n) }, String(n));
@@ -543,12 +538,27 @@ function viewVer() {
       h('p', { class: 'center muted', style: 'margin:30px 0;font-size:.9rem' }, `With love, ${cal.from}`)));
   }
 
+  // The voucher stays hidden until it's tapped: the cover hops, falls off screen and is removed.
+  function coveredVale(text) {
+    const cover = h('button', { type: 'button', class: 'vale-cover', onclick: () => {
+      const r = cover.getBoundingClientRect();
+      // Fixed, so falling doesn't make the dialog scroll or get clipped by it.
+      Object.assign(cover.style, { position: 'fixed', inset: 'auto', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+      cover.disabled = true;
+      cover.classList.add('falling');
+      box.classList.remove('covered');
+      box.focus({ preventScroll: true });
+      Promise.allSettled(cover.getAnimations().map((x) => x.finished)).then(() => cover.remove()); // at once with reduced motion
+    } }, '🎟 TAP HERE TO REVEAL YOUR VOUCHER');
+    const box = h('div', { class: 'vale covered', tabindex: '-1' }, h('b', {}, 'VOUCHER FOR'), h('span', {}, text), cover);
+    return box;
+  }
   function content(d) {
     if (!d) return [];
     return [
       (d.text || '').trim() ? h('div', { class: 'letter' }, d.text) : null,
       (d.media || []).map((m) => mediaEl(m, cal)),
-      (d.vale || '').trim() ? h('div', { class: 'vale' }, h('b', {}, 'VOUCHER FOR'), h('span', {}, d.vale)) : null,
+      (d.vale || '').trim() ? coveredVale(d.vale) : null,
       d.link ? h('a', { class: 'btn block', href: d.link, target: '_blank', rel: 'noopener noreferrer' }, /spotify|youtu|music\.apple|soundcloud/i.test(d.link) ? '🎵 Listen' : '🔗 Open link') : null,
     ].flat().filter(Boolean);
   }

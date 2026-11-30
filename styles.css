@@ -72,10 +72,11 @@ label.field > span { display: block; margin-bottom: .35em; }
 .mine-item:hover { border-color: var(--accent); }
 
 /* Rejilla de puertas (portada, editor y destinatario) */
-.grid24 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 640px; margin: 0 auto; }
-@media (max-width: 520px) { .grid24 { grid-template-columns: repeat(4, 1fr); } }
+.grid24 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 640px; margin: 0 auto; }
+@media (max-width: 520px) { .grid24 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.grid24.by5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } /* 25 doors: 5 full rows */
 .door {
-  aspect-ratio: 1 / 1.15; border-radius: 12px; border: 2px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  width: 100%; aspect-ratio: 1 / 1.15; border-radius: 12px; border: 2px solid color-mix(in srgb, var(--gold) 60%, transparent);
   background: var(--accent); color: var(--accent-ink); font: 700 1.3rem "Fraunces", Georgia, serif;
   display: grid; place-items: center; cursor: pointer; position: relative; perspective: 600px; padding: 0;
   transition: transform .2s;
@@ -88,7 +89,7 @@ label.field > span { display: block; margin-bottom: .35em; }
 .door.pending::after { content: "🎀"; position: absolute; bottom: 4px; right: 6px; font-size: .7rem; }
 .door.seen { background: var(--card); color: var(--accent); }
 .door.star::before { content: "⭐"; position: absolute; top: 3px; left: 5px; font-size: .75rem; }
-.door.extra { border-style: dashed; }
+.door.extra { border-style: dashed; margin: 0; }
 @keyframes pulse { 50% { transform: scale(1.05); } }
 .door .peek { font-size: 1.6rem; }
 
@@ -166,6 +167,17 @@ dialog .close { float: right; background: none; border: 0; font-size: 1.5rem; cu
 .vale { border: 2px dashed var(--accent); border-radius: 16px; padding: 18px; text-align: center; background: color-mix(in srgb, var(--accent) 6%, var(--card)); }
 .vale b { display: block; font-size: .8rem; letter-spacing: .15em; color: var(--accent); }
 .vale span { font-family: "Fraunces", Georgia, serif; font-size: 1.3rem; }
+.vale { position: relative; outline: none; }
+.vale.covered { min-height: 84px; }
+.vale.covered > :not(.vale-cover) { visibility: hidden; }
+.vale-cover { position: absolute; inset: -2px; border: 0; border-radius: 16px; padding: 12px; background: var(--accent); color: var(--accent-ink); font: 700 1rem Inter, system-ui, sans-serif; letter-spacing: .04em; cursor: pointer; }
+.vale-cover:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.vale-cover.falling { pointer-events: none; z-index: 10; animation: cover-fall 1s forwards; }
+@keyframes cover-fall {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  28% { transform: translateY(-34px) rotate(-3deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  100% { transform: translateY(110vh) rotate(14deg); }
+}
 .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .gallery img { aspect-ratio: 1; object-fit: cover; border-radius: 8px; width: 100%; }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
@@ -177,6 +189,7 @@ dialog .close { float: right; background: none; border: 0; font-size: 1.5rem; cu
 .qr-card #qr { display: grid; place-items: center; margin: 14px 0; }
 
 #app { padding-bottom: 64px; } /* room for the Log out button */
+#app:has(.ed-foot, .grid24) .logout { position: static; display: block; margin: 16px auto 0; } /* here the floating button would cover doors or the footer */
 .logout { position: fixed; right: 14px; bottom: 14px; z-index: 1500; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: .6em 1.2em; font: 600 .95rem inherit; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 #toast { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); background: #2b1d16; color: #fff; padding: .7em 1.1em; border-radius: 12px; opacity: 0; transition: .25s; z-index: 2000; max-width: calc(100vw - 32px); text-align: center; pointer-events: none; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
