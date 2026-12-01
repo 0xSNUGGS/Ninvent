@@ -178,6 +178,11 @@ dialog .close { float: right; background: none; border: 0; font-size: 1.5rem; cu
   28% { transform: translateY(-34px) rotate(-3deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
   100% { transform: translateY(110vh) rotate(14deg); }
 }
+.player { display: block; width: 100%; border: 0; border-radius: 12px; }
+.player.video { aspect-ratio: 16 / 9; }
+.player.short { aspect-ratio: 9 / 16; max-width: 320px; justify-self: center; }
+.player.song { height: 152px; }
+.player.list { height: 352px; }
 .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .gallery img { aspect-ratio: 1; object-fit: cover; border-radius: 8px; width: 100%; }
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }

@@ -1,5 +1,6 @@
 import { store } from './store.js';
 import { PEOPLE } from './config.js';
+import { embed } from './embed.js';
 import * as U from './util.js';
 const { $, h, toast, setTheme, local } = U;
 
@@ -553,13 +554,22 @@ function viewVer() {
     const box = h('div', { class: 'vale covered', tabindex: '-1' }, h('b', {}, 'VOUCHER FOR'), h('span', {}, text), cover);
     return box;
   }
+  // YouTube and Spotify links get their player; the button stays in case it can't play there.
+  function linkEl(link) {
+    const p = embed(link);
+    const label = /spotify/i.test(link) ? '🎵 Open in Spotify' : /youtu/i.test(link) ? '▶️ Open in YouTube' : /music\.apple|soundcloud/i.test(link) ? '🎵 Listen' : '🔗 Open link';
+    return [
+      p && h('iframe', { class: `player ${p.kind}`, src: p.src, title: 'Player', loading: 'lazy', allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }),
+      h('a', { class: `btn block${p ? ' ghost' : ''}`, href: link, target: '_blank', rel: 'noopener noreferrer' }, label),
+    ];
+  }
   function content(d) {
     if (!d) return [];
     return [
       (d.text || '').trim() ? h('div', { class: 'letter' }, d.text) : null,
       (d.media || []).map((m) => mediaEl(m, cal)),
       (d.vale || '').trim() ? coveredVale(d.vale) : null,
-      d.link ? h('a', { class: 'btn block', href: d.link, target: '_blank', rel: 'noopener noreferrer' }, /spotify|youtu|music\.apple|soundcloud/i.test(d.link) ? '🎵 Listen' : '🔗 Open link') : null,
+      d.link ? linkEl(d.link) : null,
     ].flat().filter(Boolean);
   }
   const photosOf = () => doorNums(cal).filter(opened).flatMap((k) => (doors[k]?.media || []).filter((m) => m.type === 'photo'));
