@@ -51,7 +51,12 @@
   },
   "6": {
    "text": "Wanna know something funny? The reason why the website looks like this is because I saw someone trying to sell the idea of this website and it looked like like hot ass, and still wanted to charge 20 whole US Dollars, so I just asked Claude to grab the website and make it mine and that's it, none of the gift ideas are AI generated though",
-   "media": [],
+   "media": [
+    {
+     "type": "voice",
+     "path": "media/f1e05af6-a69b-4a38-beaf-1fa17d4dd55b.webm"
+    }
+   ],
    "link": "",
    "vale": "A day to hear me snore",
    "ready": false
