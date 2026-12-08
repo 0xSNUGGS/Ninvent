@@ -52,6 +52,15 @@ function githubStore({ owner, repo, branch }) {
       local.set('gh-token', t);
     },
     async load() {
+      // Without a token (the recipient) read the published file: the API allows only 60 calls/hour per IP,
+      // and mobile carriers share one IP among many people. Pages takes ~1 min to show a new save.
+      if (!token()) {
+        const r = await fetch(`${FILE}?t=${Date.now()}`, { cache: 'no-store' }).catch(() => null);
+        if (!r) throw new Error('Can’t reach the site. Check your internet connection.');
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error(`Couldn’t load it (${r.status}). Try again in a minute.`);
+        return r.json();
+      }
       const j = await getFile();
       sha = j?.sha;
       return j ? JSON.parse(fromB64(j.content)) : null;
