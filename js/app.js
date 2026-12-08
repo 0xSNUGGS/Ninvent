@@ -44,7 +44,7 @@ function nav() {
 function render(...kids) { app.replaceChildren(...[...kids.flat(), role && h('button', { class: 'logout no-print', onclick: salir }, 'Log out')].filter(Boolean)); }
 function fatal(msg) {
   render(simBar(), nav(), h('div', { class: 'narrow center', style: 'padding:60px 16px' },
-    h('h2', {}, 'Oops…'), h('p', {}, msg), h('button', { class: 'btn', onclick: () => route() }, 'Try again')));
+    h('h2', {}, 'Oops…'), h('p', {}, msg), h('button', { class: 'btn', onclick: () => location.reload() }, 'Try again'))); // a full reload, so a fixed version of the site gets picked up
 }
 function modal(...kids) {
   const d = h('dialog', {}, h('button', { class: 'close no-print', 'aria-label': 'Close', onclick: () => d.close() }, '×'), ...kids);
